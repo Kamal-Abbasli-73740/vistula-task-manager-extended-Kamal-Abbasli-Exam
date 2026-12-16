@@ -56,10 +56,14 @@ async function addTask() {
   const title = document.getElementById("taskTitle").value.trim();
   const description = document.getElementById("taskDescription").value.trim();
   const categoryId = Number(document.getElementById("taskCategory").value);
+  const color = document.getElementById("taskColor").value;
   if (!title) return;
+
+  const fullDescription = description + "||" + color;
+
   await api("tasks", {
     method: "POST",
-    body: JSON.stringify({ title, description, category_id: categoryId })
+    body: JSON.stringify({ title, description: fullDescription, category_id: categoryId })
   });
   document.getElementById("taskTitle").value = "";
   document.getElementById("taskDescription").value = "";
@@ -81,6 +85,15 @@ async function loadTasks() {
   tasks.forEach((task) => {
     const li = document.createElement("li");
 
+    const parts = (task.description || "").split("||");
+    const cleanDescription = parts[0];
+    const taskColor = parts[1] || "#ffffff";
+
+    li.style.backgroundColor = taskColor;
+    li.style.padding = "8px";
+    li.style.marginBottom = "6px";
+    li.style.borderRadius = "6px";
+
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = task.completed;
@@ -88,7 +101,7 @@ async function loadTasks() {
 
     const text = document.createElement("span");
     const categoryName = task.categories ? task.categories.name : "No category";
-    text.textContent = " " + task.title + " (" + categoryName + ") " + (task.description || "") + " ";
+    text.textContent = " " + task.title + " (" + categoryName + ") " + cleanDescription + " ";
 
     const select = document.createElement("select");
     categories.forEach((c) => {
